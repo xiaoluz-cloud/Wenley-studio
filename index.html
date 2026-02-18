@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>恋爱性格测试</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;600&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --rose: #c9405a;
+    --blush: #f2d4d7;
+    --cream: #fdf6f0;
+    --wine: #6b1a2a;
+    --gold: #c9a96e;
+    --dark: #1a0a0e;
+    --text: #3d1a24;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--cream);
+    font-family: 'Noto Serif SC', serif;
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Decorative background */
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: 
+      radial-gradient(ellipse at 10% 20%, rgba(201,64,90,0.07) 0%, transparent 50%),
+      radial-gradient(ellipse at 90% 80%, rgba(201,64,90,0.05) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ===== START SCREEN ===== */
+  #start-screen {
+    text-align: center;
+    padding-top: 60px;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .ornament {
+    font-size: 2rem;
+    color: var(--rose);
+    letter-spacing: 12px;
+    margin-bottom: 16px;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 6vw, 3.5rem);
+    font-weight: 700;
+    color: var(--wine);
+    line-height: 1.2;
+    margin-bottom: 12px;
+  }
+
+  h1 em {
+    color: var(--rose);
+    font-style: italic;
+  }
+
+  .subtitle {
+    font-size: 0.95rem;
+    color: #8a5060;
+    margin-bottom: 48px;
+    letter-spacing: 0.05em;
+  }
+
+  .card-preview {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 48px;
+    flex-wrap: wrap;
+  }
+
+  .type-chip {
+    background: white;
+    border: 1.5px solid var(--blush);
+    border-radius: 50px;
+    padding: 8px 18px;
+    font-size: 0.82rem;
+    color: var(--rose);
+    box-shadow: 0 2px 12px rgba(201,64,90,0.08);
+    transition: all 0.2s;
+  }
+
+  .type-chip:hover {
+    background: var(--rose);
+    color: white;
+    transform: translateY(-2px);
+  }
+
+  .start-btn {
+    background: var(--rose);
+    color: white;
+    border: none;
+    padding: 16px 52px;
+    font-size: 1.05rem;
+    font-family: 'Noto Serif SC', serif;
+    border-radius: 50px;
+    cursor: pointer;
+    letter-spacing: 0.1em;
+    box-shadow: 0 8px 32px rgba(201,64,90,0.3);
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .start-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+  }
+
+  .start-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 40px rgba(201,64,90,0.4);
+    background: #b8304a;
+  }
+
+  .info-row {
+    margin-top: 24px;
+    font-size: 0.82rem;
+    color: #a07080;
+  }
+
+  /* ===== QUIZ SCREEN ===== */
+  #quiz-screen { display: none; }
+
+  .progress-bar-wrap {
+    margin-bottom: 36px;
+  }
+
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.78rem;
+    color: #a07080;
+    margin-bottom: 8px;
+  }
+
+  .progress-track {
+    height: 3px;
+    background: var(--blush);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--rose), var(--gold));
+    border-radius: 99px;
+    transition: width 0.4s ease;
+  }
+
+  .question-card {
+    background: white;
+    border-radius: 20px;
+    padding: 40px 36px;
+    box-shadow: 0 4px 32px rgba(107,26,42,0.08);
+    border: 1px solid rgba(201,64,90,0.08);
+    animation: fadeUp 0.4s ease both;
+  }
+
+  .q-number {
+    font-size: 0.75rem;
+    color: var(--rose);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+  }
+
+  .q-text {
+    font-size: 1.18rem;
+    line-height: 1.7;
+    color: var(--wine);
+    font-weight: 600;
+    margin-bottom: 32px;
+  }
+
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .option-btn {
+    background: var(--cream);
+    border: 1.5px solid #ead5d9;
+    border-radius: 12px;
+    padding: 14px 20px;
+    text-align: left;
+    font-size: 0.93rem;
+    font-family: 'Noto Serif SC', serif;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.25s;
+    line-height: 1.5;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .option-btn::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--rose);
+    transform: scaleY(0);
+    transition: transform 0.2s;
+  }
+
+  .option-btn:hover {
+    border-color: var(--rose);
+    background: white;
+    transform: translateX(4px);
+    box-shadow: 0 4px 16px rgba(201,64,90,0.1);
+  }
+
+  .option-btn:hover::before {
+    transform: scaleY(1);
+  }
+
+  .option-btn.selected {
+    border-color: var(--rose);
+    background: linear-gradient(135deg, #fff5f6, white);
+    color: var(--wine);
+    font-weight: 600;
+    box-shadow: 0 4px 20px rgba(201,64,90,0.15);
+  }
+
+  .option-btn.selected::before {
+    transform: scaleY(1);
+  }
+
+  .nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 28px;
+  }
+
+  .nav-btn {
+    background: transparent;
+    border: 1.5px solid #ead5d9;
+    border-radius: 50px;
+    padding: 10px 24px;
+    font-size: 0.88rem;
+    font-family: 'Noto Serif SC', serif;
+    color: #a07080;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .nav-btn:hover { border-color: var(--rose); color: var(--rose); }
+  .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  .next-btn {
+    background: var(--rose);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 12px 32px;
+    font-size: 0.93rem;
+    font-family: 'Noto Serif SC', serif;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 16px rgba(201,64,90,0.25);
+  }
+
+  .next-btn:hover { background: #b8304a; transform: translateY(-1px); }
+  .next-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  /* ===== RESULT SCREEN ===== */
+  #result-screen { display: none; }
+
+  .result-header {
+    text-align: center;
+    padding: 48px 0 32px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .result-tag {
+    display: inline-block;
+    background: var(--rose);
+    color: white;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    padding: 5px 16px;
+    border-radius: 99px;
+    margin-bottom: 20px;
+  }
+
+  .result-type {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 8vw, 3.8rem);
+    color: var(--wine);
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 8px;
+  }
+
+  .result-subtitle {
+    font-size: 1rem;
+    color: var(--rose);
+    font-style: italic;
+    margin-bottom: 40px;
+  }
+
+  .result-card {
+    background: white;
+    border-radius: 20px;
+    padding: 36px;
+    box-shadow: 0 4px 32px rgba(107,26,42,0.08);
+    margin-bottom: 20px;
+    animation: fadeUp 0.6s 0.2s ease both;
+    opacity: 0;
+    animation-fill-mode: forwards;
+  }
+
+  .result-card h3 {
+    font-size: 0.78rem;
+    color: var(--rose);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+  }
+
+  .result-card p {
+    font-size: 0.95rem;
+    line-height: 1.85;
+    color: #4a2030;
+  }
+
+  .traits {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .trait {
+    background: var(--blush);
+    color: var(--wine);
+    border-radius: 50px;
+    padding: 6px 16px;
+    font-size: 0.82rem;
+  }
+
+  .dimension-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .dim-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .dim-label {
+    font-size: 0.82rem;
+    color: #8a5060;
+    width: 70px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .dim-track {
+    flex: 1;
+    height: 8px;
+    background: var(--blush);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+
+  .dim-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--rose), var(--gold));
+    border-radius: 99px;
+    transition: width 1.2s cubic-bezier(0.4,0,0.2,1);
+    width: 0%;
+  }
+
+  .dim-label-r {
+    font-size: 0.82rem;
+    color: #8a5060;
+    width: 70px;
+    flex-shrink: 0;
+  }
+
+  .match-section {
+    animation: fadeUp 0.6s 0.4s ease both;
+    opacity: 0;
+    animation-fill-mode: forwards;
+  }
+
+  .match-chips {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+  }
+
+  .match-chip {
+    border: 1.5px solid;
+    border-radius: 12px;
+    padding: 10px 18px;
+    font-size: 0.85rem;
+  }
+
+  .match-chip.good { border-color: #52b788; color: #2d6a4f; background: #d8f3dc; }
+  .match-chip.caution { border-color: var(--gold); color: #8a6a00; background: #fef9e7; }
+
+  .result-quote {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1rem;
+    color: #a07080;
+    margin-top: 8px;
+    padding: 0 20px;
+    line-height: 1.6;
+  }
+
+  .scene-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 4px;
+  }
+
+  .scene-item {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    background: var(--cream);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: #4a2030;
+    border-left: 3px solid var(--blush);
+  }
+
+  .scene-item .scene-icon {
+    font-size: 1.1rem;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .pro-con-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .pro-item {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: #2d5a3d;
+  }
+
+  .pro-item::before {
+    content: '✦';
+    color: #52b788;
+    font-size: 0.75rem;
+    flex-shrink: 0;
+    margin-top: 4px;
+  }
+
+  .warn .pro-item {
+    color: #6b4a10;
+  }
+
+  .warn .pro-item::before {
+    content: '◈';
+    color: var(--gold);
+  }
+
+  .match-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 8px;
+  }
+
+  .match-row {
+    border-radius: 12px;
+    padding: 14px 18px;
+    font-size: 0.88rem;
+    line-height: 1.7;
+  }
+
+  .match-row.good {
+    background: #f0faf4;
+    border: 1.5px solid #a8dab5;
+    color: #2d5a3d;
+  }
+
+  .match-row.caution {
+    background: #fef9ec;
+    border: 1.5px solid #e8c97a;
+    color: #7a5500;
+  }
+
+  .match-row strong {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 0.93rem;
+  }
+
+  .letter {
+    font-size: 0.95rem;
+    line-height: 2;
+    color: #4a2030;
+    font-style: italic;
+    border-left: 3px solid var(--rose);
+    padding-left: 18px;
+  }
+
+  .restart-btn {
+    display: block;
+    width: 100%;
+    margin-top: 32px;
+    background: transparent;
+    border: 2px solid var(--rose);
+    color: var(--rose);
+    padding: 14px;
+    border-radius: 50px;
+    font-size: 0.95rem;
+    font-family: 'Noto Serif SC', serif;
+    cursor: pointer;
+    letter-spacing: 0.08em;
+    transition: all 0.25s;
+  }
+
+  .restart-btn:hover { background: var(--rose); color: white; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Decorative divider */
+  .divider {
+    text-align: center;
+    color: var(--rose);
+    letter-spacing: 8px;
+    font-size: 0.7rem;
+    margin: 20px 0;
+    opacity: 0.5;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- START SCREEN -->
+  <div id="start-screen">
+    <div class="ornament">✦ ✦ ✦</div>
+    <h1>你的<em>恋爱</em>性格<br>是哪一种？</h1>
+    <p class="subtitle">— 24道题，发现你独一无二的爱情模式 —</p>
+    <div class="card-preview">
+      <span class="type-chip">🌊 深情守护型</span>
+      <span class="type-chip">🔥 热烈追求型</span>
+      <span class="type-chip">🌸 温柔疗愈型</span>
+      <span class="type-chip">🌙 独立探索型</span>
+      <span class="type-chip">⚡ 激情共鸣型</span>
+      <span class="type-chip">🌿 稳定滋养型</span>
+    </div>
+    <button class="start-btn" onclick="startQuiz()">开始测试</button>
+    <p class="info-row">共 24 题 · 约需 5 分钟 · 完全免费</p>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div id="quiz-screen">
+    <div class="progress-bar-wrap">
+      <div class="progress-info">
+        <span id="q-count">第 1 题，共 24 题</span>
+        <span id="q-pct">0%</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+    </div>
+    <div class="question-card" id="question-card">
+      <div class="q-number" id="q-number">Question 01</div>
+      <div class="q-text" id="q-text"></div>
+      <div class="options" id="options"></div>
+    </div>
+    <div class="nav-row">
+      <button class="nav-btn" id="prev-btn" onclick="prevQuestion()" disabled>← 上一题</button>
+      <button class="next-btn" id="next-btn" onclick="nextQuestion()" disabled>下一题 →</button>
+    </div>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div id="result-screen">
+    <div class="result-header">
+      <div class="result-tag">测试结果</div>
+      <div class="result-type" id="result-type"></div>
+      <div class="result-subtitle" id="result-subtitle"></div>
+      <div class="result-quote" id="result-quote"></div>
+    </div>
+
+    <div class="result-card">
+      <h3>性格速览</h3>
+      <p id="result-desc"></p>
+      <div class="traits" id="result-traits"></div>
+    </div>
+
+    <div class="result-card">
+      <h3>深度解析</h3>
+      <p id="result-deep"></p>
+    </div>
+
+    <div class="result-card">
+      <h3>你在爱情里的样子</h3>
+      <div class="scene-list" id="result-scenes"></div>
+    </div>
+
+    <div class="result-card">
+      <h3>你的爱情优势</h3>
+      <div class="pro-con-grid" id="result-pros"></div>
+    </div>
+
+    <div class="result-card">
+      <h3>你的成长功课</h3>
+      <div class="pro-con-grid warn" id="result-cons"></div>
+    </div>
+
+    <div class="result-card match-section">
+      <h3>沟通方式与相处之道</h3>
+      <p id="result-comm"></p>
+    </div>
+
+    <div class="result-card match-section" style="animation-delay:0.3s">
+      <h3>亲密关系建议</h3>
+      <p id="result-advice"></p>
+    </div>
+
+    <div class="result-card match-section" style="animation-delay:0.6s">
+      <h3>写给你的一段话</h3>
+      <p class="letter" id="result-letter"></p>
+    </div>
+
+    <button class="restart-btn" onclick="restartQuiz()">↺ 重新测试</button>
+  </div>
+
+</div>
+
+<script>
+const questions = [
+  {
+    text: "在爱情里，你通常是那个……",
+    dim: "initiative",
+    options: [
+      { text: "主动表白、主动联系的人", val: 4 },
+      { text: "有感觉就会推进，但不会太急", val: 3 },
+      { text: "愿意等对方来找我", val: 2 },
+      { text: "很少主动，喜欢顺其自然", val: 1 },
+    ]
+  },
+  {
+    text: "恋爱中，你最害怕的事情是？",
+    dim: "security",
+    options: [
+      { text: "被对方抛弃或冷落", val: 1 },
+      { text: "失去自我，变得太依赖", val: 4 },
+      { text: "两个人感情变淡，变成习惯", val: 2 },
+      { text: "和对方产生误解无法沟通", val: 3 },
+    ]
+  },
+  {
+    text: "当你喜欢一个人时，你会……",
+    dim: "expression",
+    options: [
+      { text: "直接说出来，爱就要大声表达", val: 4 },
+      { text: "用行动来证明，默默为对方付出", val: 3 },
+      { text: "偶尔暗示，但不敢直说", val: 2 },
+      { text: "先观察一段时间，确定再说", val: 1 },
+    ]
+  },
+  {
+    text: "你理想中的恋人关系更像？",
+    dim: "closeness",
+    options: [
+      { text: "形影不离的灵魂伴侣", val: 4 },
+      { text: "亲密但保持各自空间的伙伴", val: 3 },
+      { text: "有默契、不用时刻粘在一起的朋友", val: 2 },
+      { text: "独立个体，在一起是加分不是依赖", val: 1 },
+    ]
+  },
+  {
+    text: "吵架之后，你通常会……",
+    dim: "conflict",
+    options: [
+      { text: "先冷静，等情绪平复再沟通", val: 3 },
+      { text: "马上想解决，不喜欢拖着", val: 4 },
+      { text: "等对方来找我道歉", val: 2 },
+      { text: "默默消化，慢慢淡化", val: 1 },
+    ]
+  },
+  {
+    text: "对于恋人的朋友圈，你的态度是？",
+    dim: "security",
+    options: [
+      { text: "有时会在意，希望对方透明", val: 1 },
+      { text: "信任对方，不会刻意关注", val: 4 },
+      { text: "好奇但不会干涉", val: 3 },
+      { text: "完全不在乎，各过各的", val: 2 },
+    ]
+  },
+  {
+    text: "你更享受恋爱中哪种时刻？",
+    dim: "passion",
+    options: [
+      { text: "两人激情碰撞、心跳加速的瞬间", val: 4 },
+      { text: "平静陪伴、一起做普通小事", val: 1 },
+      { text: "深夜长谈、灵魂交流", val: 3 },
+      { text: "一起去新地方探索冒险", val: 2 },
+    ]
+  },
+  {
+    text: "当对方需要独处空间时，你会……",
+    dim: "closeness",
+    options: [
+      { text: "完全理解，给对方充分空间", val: 1 },
+      { text: "接受，但内心会有一点不安", val: 2 },
+      { text: "尊重，但会发消息确认一下", val: 3 },
+      { text: "比较难接受，希望多陪伴", val: 4 },
+    ]
+  },
+  {
+    text: "你表达爱意最常用的方式是？",
+    dim: "expression",
+    options: [
+      { text: "直接说「我爱你」", val: 4 },
+      { text: "用礼物或贴心的小举动", val: 3 },
+      { text: "陪伴和时间", val: 2 },
+      { text: "身体接触，拥抱或牵手", val: 1 },
+    ]
+  },
+  {
+    text: "面对感情中的不确定性，你通常……",
+    dim: "security",
+    options: [
+      { text: "会焦虑，需要对方多给安全感", val: 1 },
+      { text: "尽量接受，但会想办法确认", val: 2 },
+      { text: "调节心态，允许模糊地带存在", val: 3 },
+      { text: "顺其自然，不强求结果", val: 4 },
+    ]
+  },
+  {
+    text: "你觉得恋爱中最重要的是？",
+    dim: "passion",
+    options: [
+      { text: "激情和新鲜感", val: 4 },
+      { text: "理解与包容", val: 2 },
+      { text: "信任与稳定", val: 1 },
+      { text: "共同成长", val: 3 },
+    ]
+  },
+  {
+    text: "如果你和对方异地，你会……",
+    dim: "closeness",
+    options: [
+      { text: "感觉很煎熬，难以接受", val: 4 },
+      { text: "比较难，但会努力维持", val: 3 },
+      { text: "能接受，但会设定期限", val: 2 },
+      { text: "问题不大，相信感情能跨越距离", val: 1 },
+    ]
+  },
+  {
+    text: "你通常如何应对感情中的低落期？",
+    dim: "conflict",
+    options: [
+      { text: "主动和对方聊出来", val: 4 },
+      { text: "找朋友倾诉，转移注意力", val: 3 },
+      { text: "给自己时间独处消化", val: 2 },
+      { text: "假装没事，等它自然过去", val: 1 },
+    ]
+  },
+  {
+    text: "你更倾向于在关系中……",
+    dim: "initiative",
+    options: [
+      { text: "主导和推动关系发展", val: 4 },
+      { text: "两人一起共同决定", val: 3 },
+      { text: "配合对方的节奏", val: 2 },
+      { text: "随缘，不刻意规划", val: 1 },
+    ]
+  },
+  {
+    text: "对于前任，你的态度是？",
+    dim: "security",
+    options: [
+      { text: "过去的就过去了，不会再联系", val: 4 },
+      { text: "可以做普通朋友", val: 3 },
+      { text: "保持距离，但不拉黑", val: 2 },
+      { text: "心里还是有一定介意的", val: 1 },
+    ]
+  },
+  {
+    text: "你觉得自己是那种……",
+    dim: "passion",
+    options: [
+      { text: "热情、感情浓烈的人", val: 4 },
+      { text: "温和、细腻的人", val: 2 },
+      { text: "理智、冷静的人", val: 1 },
+      { text: "复杂、难以捉摸的人", val: 3 },
+    ]
+  },
+  {
+    text: "对于「在一起」这件事，你觉得……",
+    dim: "initiative",
+    options: [
+      { text: "需要认真计划，确认再开始", val: 2 },
+      { text: "喜欢就在一起，不必想太多", val: 4 },
+      { text: "要看对方的意愿，配合为主", val: 1 },
+      { text: "感情自然发展，水到渠成", val: 3 },
+    ]
+  },
+  {
+    text: "在关系中，你希望对方……",
+    dim: "expression",
+    options: [
+      { text: "经常用言语表达爱", val: 4 },
+      { text: "用行动来体现在乎", val: 3 },
+      { text: "尊重我的边界和空间", val: 1 },
+      { text: "在我需要时出现就好", val: 2 },
+    ]
+  },
+  {
+    text: "你最容易对哪类人产生好感？",
+    dim: "passion",
+    options: [
+      { text: "充满魅力、让人心跳加速的人", val: 4 },
+      { text: "温柔体贴、让我感到安心的人", val: 1 },
+      { text: "有才华、有思想深度的人", val: 3 },
+      { text: "独立自主、有自己生活的人", val: 2 },
+    ]
+  },
+  {
+    text: "你在一段感情里，会……",
+    dim: "closeness",
+    options: [
+      { text: "很快把对方融入生活，亲密无间", val: 4 },
+      { text: "慢慢建立亲密，给彼此时间适应", val: 2 },
+      { text: "保持自己的节奏，不急于融合", val: 1 },
+      { text: "根据对方的状态来调整", val: 3 },
+    ]
+  },
+  {
+    text: "恋爱中你更容易……",
+    dim: "conflict",
+    options: [
+      { text: "情绪化，说话直接有时会伤到对方", val: 2 },
+      { text: "压抑情绪，不想起冲突", val: 1 },
+      { text: "冷静处理，但偶尔会爆发", val: 3 },
+      { text: "清楚表达自己的不满，及时沟通", val: 4 },
+    ]
+  },
+  {
+    text: "你觉得爱情对你来说是……",
+    dim: "passion",
+    options: [
+      { text: "生命中最重要的部分", val: 4 },
+      { text: "重要，但不是全部", val: 3 },
+      { text: "一种选择，可以有也可以没有", val: 1 },
+      { text: "让人成长的体验", val: 2 },
+    ]
+  },
+  {
+    text: "你希望未来的感情是？",
+    dim: "initiative",
+    options: [
+      { text: "明确的、有规划的、走向婚姻", val: 4 },
+      { text: "稳定的、相互陪伴的长期关系", val: 3 },
+      { text: "自由的、不受传统束缚的", val: 1 },
+      { text: "开放的、随时间自然演化", val: 2 },
+    ]
+  },
+  {
+    text: "最后，你觉得在爱情里，你最大的特质是？",
+    dim: "expression",
+    options: [
+      { text: "深情 — 爱起来全力以赴", val: 4 },
+      { text: "温柔 — 细心照顾对方感受", val: 3 },
+      { text: "独立 — 爱你但不依赖你", val: 2 },
+      { text: "理性 — 清醒地爱，不失去自我", val: 1 },
+    ]
+  },
+];
+
+const results = [
+  {
+    type: "深情守护型",
+    subtitle: "爱你，是我全力以赴的事",
+    emoji: "🌊",
+    quote: "「我不知道怎么半心半意地去爱一个人。」",
+    desc: "你是一个在感情中付出极深的人。一旦认定一段关系，你会把对方视为生活的重心，用心守护每一个细节。你的爱浓烈而真实，对方能强烈感受到你的存在与在乎。你对安全感有较高需求，当关系出现模糊或不确定时，内心容易产生焦虑。",
+    traits: ["忠诚", "敏感", "深情", "易焦虑", "全情投入"],
+    dims: { initiative: 75, security: 35, expression: 90, closeness: 85, passion: 80 },
+    deep: "深情守护型的人，爱起来往往是「全力以赴」的状态。你不擅长把情感藏着掖着，当在乎一个人，你的行动会自然地流露出来——记住对方说过的每一句话，在细节里悄悄表达关心，在对方低落时第一时间出现。这种爱非常珍贵，但也让你在感情中容易「付出不对等」。当你给予的比收到的多时，内心会产生一种隐隐的委屈，但又说不出口，怕被认为矫情。你真正需要的，不是一个完美的伴侣，而是一个「看见你付出」的人。",
+    scenes: [
+      { icon: "💬", text: "你会记住对方随口提过的喜好，并在某天悄悄变成现实，惊喜Ta。" },
+      { icon: "📱", text: "当对方没有及时回消息，你的心会悬着，反复揣摩对方的状态。" },
+      { icon: "🌧️", text: "吵架后，即使是对方的错，你也可能先忍不住道歉，因为沉默让你更难受。" },
+      { icon: "🛡️", text: "你会把保护对方当成本能，默默承担很多，但有时忘了说出自己的需要。" },
+    ],
+    pros: [
+      "你是伴侣眼中「最有安全感」的存在，让对方觉得被珍视。",
+      "极强的共情能力，能感知对方情绪的细微变化，陪伴质量高。",
+      "忠诚、专一，在感情中投入度极高，不轻易放弃一段关系。",
+      "细心体贴，能把生活中的小事变成爱意的表达。",
+    ],
+    cons: [
+      "容易因对方的一句话或一个眼神而过度解读，陷入无谓的焦虑。",
+      "给予很多，但不擅长表达自己的需求，长期积累会感到委屈。",
+      "有时会因为太在乎，无意识地给对方施加压力，令人感到窒息。",
+      "难以接受关系中的不确定性，需要更多「被确认」的信号。",
+    ],
+    comm: "在沟通上，你倾向于直接表达情感，但对于「自己的需求」却习惯隐藏。试着练习用「我感到……」代替「你为什么不……」，把内心的渴望说出来，而不是期待对方猜到。当感到焦虑时，给自己10分钟冷静，再去和对方谈，效果会好很多。",
+    advice: "你拥有动人的深情，但要学会「爱自己」和「爱对方」同等重要。试着接受关系中的模糊地带，信任是建立在时间上的，而不是用焦虑换来的。同时，允许对方有自己的空间，这不代表他们不爱你，而是健康关系的必要构成。",
+    matches: [
+      { name: "🌿 稳定滋养型", type: "good", desc: "对方的稳定和包容能给你持续的安全感，你的深情也能让他们感受到被珍视，两者相辅相成。" },
+      { name: "🌸 温柔疗愈型", type: "good", desc: "两人都擅长用细腻的方式关爱对方，容易建立深度的情感连接，彼此都感到温暖。" },
+      { name: "🌙 独立探索型", type: "caution", desc: "对方对个人空间的需求可能触发你的不安全感，需要双方大量坦诚沟通，建立明确的边界共识。" },
+    ],
+    letter: "你总是把爱藏在行动里，用无数个细小的举动告诉对方「我在乎你」。但有时候，你忘了告诉自己同样的话。你不需要用全力以赴来证明自己值得被爱——你本来就值得。那个愿意和你好好相爱的人，一定会看见你眼睛里那片深海。",
+  },
+  {
+    type: "热烈追求型",
+    subtitle: "感情要趁热，我不擅长等待",
+    emoji: "🔥",
+    quote: "「心动了就去追，管它结果怎样。」",
+    desc: "你热情、主动，天生知道如何制造心跳的感觉。在感情里，你是那个率先行动的人，不喜欢拖拖拉拉，喜欢把心意大声说出来。你享受追求和被追求的过程，爱情对你来说应该是有温度、有激情的，而不是平淡如水的。",
+    traits: ["主动", "热情", "直接", "充满活力", "目标明确"],
+    dims: { initiative: 95, security: 60, expression: 85, closeness: 70, passion: 95 },
+    deep: "热烈追求型的人，天生带着一种「不试怎么知道」的勇气。你不惧怕拒绝，心动了就会行动，这种魄力在感情初期极具吸引力。你擅长制造浪漫、营造氛围，对方很容易在你身边感受到被追捧的感觉。然而你的挑战在于：当新鲜感过去，日子归于平淡，你是否还能保持同样的热情？你需要学会的，是把开始时的冲劲，转化成长久维系感情的能力。",
+    scenes: [
+      { icon: "💌", text: "你会在喜欢一个人的第三天就想表白，等待对你来说是煎熬。" },
+      { icon: "🎉", text: "你擅长制造惊喜和仪式感，节日、纪念日、随机的「今天想见你」。" },
+      { icon: "⚡", text: "和你在一起，对方会感到自己是全世界最被珍视的人——至少在那一刻。" },
+      { icon: "😶", text: "当感情进入平稳期，你可能会隐隐感到一种说不清的「缺少点什么」。" },
+    ],
+    pros: [
+      "行动力超强，不会因为犹豫而错过任何一段值得的感情。",
+      "极具感染力的热情，让对方感到被爱、被重视，关系升温快。",
+      "善于制造浪漫和仪式感，让平凡的日子充满惊喜。",
+      "直接坦诚，不玩心机，伴侣知道你真实的想法，减少误解。",
+    ],
+    cons: [
+      "容易被激情驱动，有时在了解不深时就投入过快，冷静后反悔。",
+      "平淡期的适应能力需要刻意训练，容易把「平静」误读为「感情变淡」。",
+      "有时过于主导关系节奏，忘记询问对方的感受和意愿。",
+      "一旦感情中受挫，可能快速失去热情，移情别处的风险较高。",
+    ],
+    comm: "你天生是表达的高手，但「说」多于「听」是你的盲区。试着在每次表达之前，先问一句「你今天怎么样」，真正等待对方回答。感情不只是你给予的舞台，也是两个人的对话。在争执时，你的直接有时会变成锋利，注意留出三秒缓冲再开口。",
+    advice: "你的热情是最迷人的武器，但长期的关系需要从激情走向深情。试着在日常中寻找让爱保持温度的方式——不是每次都要轰轰烈烈，有时候一个拥抱、一碗煮好的面，比任何惊喜都更有力量。",
+    matches: [
+      { name: "🌸 温柔疗愈型", type: "good", desc: "对方的细腻和包容恰好能接住你的热烈，而你的活力也能让他们走出舒适圈，互相补足。" },
+      { name: "⚡ 激情共鸣型", type: "good", desc: "两人都渴望有深度的情感体验，能一起制造很多「值得被记住」的时刻。" },
+      { name: "🌊 深情守护型", type: "caution", desc: "对方的高敏感可能被你的节奏带出焦虑，需要你刻意放慢脚步，更多确认对方的状态。" },
+    ],
+    letter: "你从不害怕去爱，这是你身上最动人的东西。世界上很多人一辈子都没有你那种「管它的，我就是喜欢你」的勇气。只是记得，爱不只是点燃，也是守着那团火，在风雨里不让它熄灭。",
+  },
+  {
+    type: "温柔疗愈型",
+    subtitle: "在你身边，一切都会好的",
+    emoji: "🌸",
+    quote: "「我不会让你一个人扛着所有的重。」",
+    desc: "你是关系中的疗愈者。你有一种天然的柔软，能让人在你身边放下防备。你善于感知对方的情绪，愿意用耐心和包容接纳对方的一切。你不擅长冲突，更愿意用陪伴和细心去化解矛盾，但这也意味着你常常把自己的需求放在最后。",
+    traits: ["细腻", "包容", "温柔", "善解人意", "低冲突"],
+    dims: { initiative: 45, security: 50, expression: 65, closeness: 70, passion: 45 },
+    deep: "温柔疗愈型的人，是天生的「情绪接收者」。你能敏锐地察觉对方情绪中细微的变化，并本能地想要让对方好过一些。这让你在感情里极受依赖，但也暗藏风险：你太擅长照顾别人的感受，以至于习惯性地压抑自己的不满和需求。时间久了，内心可能积累一种「为什么总是我在让步」的委屈感，却又不知道如何开口说。你值得一段「被好好对待」的关系，而不只是「付出」的关系。",
+    scenes: [
+      { icon: "🫂", text: "对方低落时，你不需要说很多，只是静静陪着，就能让他们感到安慰。" },
+      { icon: "🕊️", text: "吵架时，你往往是先冷静下来那个，你害怕冲突带来的破坏感。" },
+      { icon: "🌱", text: "你会记得对方的压力源，在他们忙碌时悄悄多照顾一点，不让对方觉得孤单。" },
+      { icon: "😶‍🌫️", text: "当你自己难过时，你往往选择「没事，我还好」，独自消化。" },
+    ],
+    pros: [
+      "强大的共情能力，对方在你身边总感到被理解和接纳，极具安全感。",
+      "冲突处理得当，不轻易激化矛盾，感情稳定性高。",
+      "体贴入微，善于在细节里表达关爱，伴侣体验感极好。",
+      "包容心强，不会因为对方的小缺点而动摇感情基础。",
+    ],
+    cons: [
+      "过度关注对方感受，容易忽略自身需求，长期容易积累委屈。",
+      "逃避直接冲突，问题有时被「和稀泥」，没有真正解决。",
+      "在关系中容易陷入「讨好」模式，担心表达需求会让对方不满。",
+      "情绪内化，自己受伤时不擅长求助，容易一个人扛着。",
+    ],
+    comm: "你的温柔是礼物，但你的「沉默」有时候会让对方误解你「没事」。试着练习用温柔但清晰的方式说出你的感受，比如「我最近有点累，我需要你陪一陪」。这不是在麻烦对方，而是给关系一个更真实的空间。",
+    advice: "你给予了太多温柔，别忘了也要给自己。在关系里，勇敢说出自己的感受和需求，同样是一种爱的能力。你不需要时刻完美，允许自己有时候脆弱，被人好好照顾——你也是值得被疗愈的那个人。",
+    matches: [
+      { name: "🔥 热烈追求型", type: "good", desc: "对方的主动和热情让你感到被重视，你的温柔也能接住他们的热烈，两人节奏互补。" },
+      { name: "🌿 稳定滋养型", type: "good", desc: "两人都重视安全稳定的关系，都擅长照顾对方，能建立深厚而踏实的情感。" },
+      { name: "⚡ 激情共鸣型", type: "caution", desc: "对方情感浓度高、对共鸣期待强，可能让你感到压力，需要你学会适当表达自己的边界。" },
+    ],
+    letter: "你总是成为别人的港湾，但你自己也需要一个可以靠岸的地方。那些你悄悄压下去的委屈，那些「算了没关系」背后的渴望——它们都值得被看见。有一天你会遇到一个人，让你终于可以说「我也需要你」。",
+  },
+  {
+    type: "独立探索型",
+    subtitle: "我爱你，但我也爱我自己",
+    emoji: "🌙",
+    quote: "「爱情是我人生的一部分，而不是全部。」",
+    desc: "你珍视个人空间和自由，独立是你最核心的价值观。感情对你来说重要，但不会凌驾于自我之上。你不喜欢束缚，也不会轻易把自己的情绪寄托在伴侣身上。你需要一个能和你平行成长、尊重彼此边界的伴侣。",
+    traits: ["独立", "自律", "边界清晰", "理性", "自我意识强"],
+    dims: { initiative: 40, security: 85, expression: 40, closeness: 20, passion: 50 },
+    deep: "独立探索型的人，对感情有一套清醒的认知：爱不应该是失去自我的过程。你可能在过去的某段经历中，见识过「过度依赖」带来的伤害，所以你本能地在关系里保持一定的距离感。这并非冷漠，而是一种自我保护的方式。然而，真正的亲密需要适度的「放下防备」——当你不断筑起边界，有时候好的人也会以为你不需要他们，慢慢退去。你的挑战是：在保持自我的同时，学会让对方真正走近你。",
+    scenes: [
+      { icon: "🎧", text: "你需要属于自己的时间和空间，即使在恋爱中，也会守住一些「只属于我」的领域。" },
+      { icon: "🤔", text: "对方说「你好像不需要我」，你感到困惑，因为你以为你已经表达得很清楚了。" },
+      { icon: "🌍", text: "你有自己的兴趣、朋友和目标，恋爱不会打乱你的生活节奏。" },
+      { icon: "🔑", text: "你不轻易开口说「我爱你」，但当你说出口，那一定是你深思熟虑过的真心话。" },
+    ],
+    pros: [
+      "自我认知清晰，不会因为恋爱而迷失自己，关系中有稳定的自我核心。",
+      "给伴侣充分的自由和空间，不控制、不依赖，相处起来轻松。",
+      "情绪稳定，不会因为感情问题陷入极端情绪，能冷静处理问题。",
+      "有自己的生活和追求，整体上是个有魅力、不无聊的伴侣。",
+    ],
+    cons: [
+      "情感表达偏弱，伴侣有时难以感受到你的在乎，容易产生「不被爱」的错觉。",
+      "边界感太强，有时会在需要亲密的时刻下意识地退缩，让对方失落。",
+      "不擅长主动示弱或寻求帮助，独自承担反而会产生距离感。",
+      "对「依赖」有抗拒心理，有时会把对方正常的情感需求视为负担。",
+    ],
+    comm: "你习惯用理性沟通，但感情有时候需要你说一句「我最近挺想你的」而不是「我最近很忙」。试着定期给关系一些「情感签到」：不用长篇大论，只是主动表达你的状态和感受，让对方知道你在乎这段关系。",
+    advice: "你的独立是一种美，但有时要允许对方走近你。适当的脆弱和依赖不是弱点，而是另一种形式的信任。你不必为了爱情失去自我，但可以选择把自我的一部分，轻轻放进另一个人的怀里。",
+    matches: [
+      { name: "🌿 稳定滋养型", type: "good", desc: "对方有足够的安全感，不会因你的独立而焦虑，能给你空间同时保持稳定的陪伴。" },
+      { name: "⚡ 激情共鸣型", type: "good", desc: "两人都追求有质量的精神连接，能在保持独立的同时碰撞出深度共鸣。" },
+      { name: "🌊 深情守护型", type: "caution", desc: "对方对安全感的高需求与你的独立感容易产生摩擦，需要大量坦诚的沟通建立共识。" },
+    ],
+    letter: "你知道怎么一个人好好生活，这是很多人羡慕的能力。但爱情里最美的事，不是找到一个你离不开的人，而是找到一个让你想靠近的人——不是因为你需要他，而是因为和他在一起，你还是你，甚至更好。",
+  },
+  {
+    type: "激情共鸣型",
+    subtitle: "我要的是灵魂碰撞的感觉",
+    emoji: "⚡",
+    quote: "「普通的关系满足不了我，我想要真正的相遇。」",
+    desc: "你对爱情有很高的期待，不只想要陪伴，更渴望灵魂层面的共鸣。你情感丰富、思维活跃，容易陷入深度的情感体验，也容易从中受伤。你喜欢有思想、有深度的伴侣，那种「遇到你才感觉被真正看见」的感觉，是你一直在寻找的。",
+    traits: ["情感浓烈", "深度思考", "追求共鸣", "理想化", "高敏感"],
+    dims: { initiative: 65, security: 45, expression: 80, closeness: 65, passion: 95 },
+    deep: "激情共鸣型的人，内心住着一个对爱情怀有极高期待的灵魂。你不满足于表面的相处，你想要的是那种「他说出口的话，正好是我心里想说的」的感觉，是两个人在深夜聊到忘了时间，是「我以为我一个人这样想，原来你也是」的惊喜。但这种高度也意味着：现实中的人难免达不到你设想的那个「完美共鸣」，你可能会在期待与失落之间反复。你需要学会接受：好的关系不需要每时每刻都高度契合，普通的日子里也藏着真实的爱。",
+    scenes: [
+      { icon: "🌌", text: "你记得每一次真正「对上了」的对话，那些瞬间对你来说就是爱情的最好注脚。" },
+      { icon: "📚", text: "你喜欢和伴侣分享你喜欢的书、电影、想法，对方的反应会极大地影响你对这段关系的判断。" },
+      { icon: "💔", text: "你曾经喜欢一个人，后来发现对方只是「看起来有深度」，那种失望让你难受很久。" },
+      { icon: "✨", text: "当真正的共鸣发生时，你的情感投入速度会远超常人，快速进入深度连接。" },
+    ],
+    pros: [
+      "情感深度极高，能在关系中创造真正有意义的精神连接。",
+      "表达能力强，善于用语言触碰对方内心，让伴侣感到被真正看见。",
+      "对关系有高度投入感，不将就、不敷衍，认真对待每一段感情。",
+      "高敏感让你能捕捉到对方细微的情绪变化，在关键时刻给予恰当回应。",
+    ],
+    cons: [
+      "理想化倾向强，容易把恋人「神化」，幻灭时的落差感强烈。",
+      "对精神共鸣的执着，有时会让你错过那些「虽然不够完美但真心爱你」的人。",
+      "情绪波动较大，感情里的高低起伏会对日常状态产生明显影响。",
+      "对关系质量要求高，普通的平淡期可能让你感到「不够」。",
+    ],
+    comm: "你擅长表达，但你的表达有时过于「情绪化」，在激动时说出的话可能比你本意更具攻击性。试着在重要谈话前，先把想说的写下来，理清思路，再找合适的时机开口。同时，也要允许对方用他自己的方式来表达爱，即使不如你期待的那么「有深度」。",
+    advice: "你渴望的那种深度连接是真实存在的，但它需要时间慢慢生长，不会在第一次见面就完整呈现。别让完美主义挡住了一个真实的、不完美的人。学会在理想与现实之间找到平衡点，那里才是真正的爱情所在。",
+    matches: [
+      { name: "🌙 独立探索型", type: "good", desc: "对方的独立和思想深度能满足你对共鸣的渴望，而你的热情也能推动对方慢慢打开自己。" },
+      { name: "🔥 热烈追求型", type: "good", desc: "两人情感能量都强，能一起制造浓烈而值得记忆的情感体验。" },
+      { name: "🌸 温柔疗愈型", type: "caution", desc: "对方倾向于平和稳定，可能无法匹配你对情感深度的渴望，容易让你感到「不够」。" },
+    ],
+    letter: "你总是在寻找那个「真正懂你」的人，这份执着本身就证明你对爱情的认真。只是有时候，「懂你」不一定是说出你心里的话，而是在你沉默时，还是选择留下来。那种平静的陪伴，也是一种深深的爱。",
+  },
+  {
+    type: "稳定滋养型",
+    subtitle: "爱是长跑，我会一直在",
+    emoji: "🌿",
+    quote: "「我不会让你感到一个人。」",
+    desc: "你是感情中的稳定器。你不追求激情的浪花，更在意长期稳定的陪伴与踏实的情感积累。你做事稳健，情绪平稳，能给对方持续而可靠的安全感。你的爱是细水长流的，不轰烈，但随着时间流逝，会越来越有力量。",
+    traits: ["稳定", "可靠", "耐心", "踏实", "长情"],
+    dims: { initiative: 55, security: 75, expression: 55, closeness: 60, passion: 30 },
+    deep: "稳定滋养型的人，是感情里那个「值得托付」的存在。你不轻易动情，但一旦认定，就会用长久的行动来证明你的爱。你不擅长花言巧语，但你会记得每一个重要的日子，在对方需要时默默出现，把承诺化为每一天的日常。在这个浮躁的时代，你这样的人反而是稀缺的。但你也有自己的软肋：太过理性和克制，有时候让对方感受不到那种「被爱的心跳感」，感情需要你偶尔打破常规，给对方一点惊喜和温度。",
+    scenes: [
+      { icon: "📅", text: "你从不会忘记纪念日，甚至提前很久就开始想要怎么过。" },
+      { icon: "🍳", text: "你的爱藏在生活里——帮对方整理房间、记得他们不能吃什么、在忙碌时带一份外卖。" },
+      { icon: "🌊", text: "当对方情绪失控时，你是那个最冷静的人，你的稳定是对方最好的依靠。" },
+      { icon: "🌅", text: "你不需要轰轰烈烈，五年后还和当初一样珍视对方，对你来说就是最好的爱情。" },
+    ],
+    pros: [
+      "极强的可靠性，伴侣在任何时候都知道你会在，这种安全感无可替代。",
+      "情绪稳定，不会把坏情绪带入关系，是关系里的「避风港」。",
+      "长情专一，不轻易动摇，对伴侣的承诺有极高的执行力。",
+      "务实体贴，把爱体现在生活的具体事务里，伴侣感受到的是真实的被照顾。",
+    ],
+    cons: [
+      "感情表达偏保守，有时候对方渴望听到「我爱你」，而你却用行动代替了语言。",
+      "激情感较弱，长期相处中可能让对方觉得「缺少一点什么」。",
+      "过于注重「稳定」，有时候害怕改变，不愿意尝试新的相处模式。",
+      "情感表达的主动性不足，需要对方先给信号，才会有所回应。",
+    ],
+    comm: "你习惯用行动说话，但对方有时候更需要听到你的「语言」。试着在睡前或某个安静的时刻，告诉对方「今天看到那个，想到了你」，或者「最近你辛苦了，我很心疼」。不需要华丽，只需要真实。",
+    advice: "你的稳定是对方最珍贵的礼物，但感情也需要定期更新，不只是维护。偶尔打破常规，带对方去一个没去过的地方，做一件没做过的事。爱不只是守住，也是一起向前走。",
+    matches: [
+      { name: "🌊 深情守护型", type: "good", desc: "你的稳定恰好能承接对方的情感浓度，给他们持续的安全感，对方的深情也让你感受到被珍视。" },
+      { name: "🌸 温柔疗愈型", type: "good", desc: "两人都重视稳定踏实的感情，性格相近，容易建立深厚而持久的关系基础。" },
+      { name: "🔥 热烈追求型", type: "caution", desc: "对方对激情和新鲜感的需求可能超出你的舒适区，需要你主动创造一些变化和惊喜来维系温度。" },
+    ],
+    letter: "在所有的爱情类型里，你是那种「时间越久越珍贵」的人。那些选择了你的人，往往是在某一个普通的日子里突然明白：原来被你爱着，是一件多么幸福的事。你不需要轰轰烈烈，你只需要继续做你自己——那已经足够了。",
+  },
+];
+
+let answers = {};
+let currentQ = 0;
+
+function startQuiz() {
+  document.getElementById('start-screen').style.display = 'none';
+  const qs = document.getElementById('quiz-screen');
+  qs.style.display = 'block';
+  qs.style.animation = 'fadeUp 0.5s ease';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = questions[currentQ];
+  document.getElementById('q-number').textContent = `Question ${String(currentQ+1).padStart(2,'0')}`;
+  document.getElementById('q-text').textContent = q.text;
+  document.getElementById('q-count').textContent = `第 ${currentQ+1} 题，共 ${questions.length} 题`;
+  const pct = Math.round((currentQ / questions.length) * 100);
+  document.getElementById('q-pct').textContent = pct + '%';
+  document.getElementById('progress-fill').style.width = pct + '%';
+
+  const optionsEl = document.getElementById('options');
+  optionsEl.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn' + (answers[currentQ] === i ? ' selected' : '');
+    btn.textContent = opt.text;
+    btn.onclick = () => selectOption(i);
+    optionsEl.appendChild(btn);
+  });
+
+  document.getElementById('prev-btn').disabled = currentQ === 0;
+  document.getElementById('next-btn').disabled = answers[currentQ] === undefined;
+  document.getElementById('next-btn').textContent = currentQ === questions.length - 1 ? '查看结果 ✦' : '下一题 →';
+
+  // Animate card
+  const card = document.getElementById('question-card');
+  card.style.animation = 'none';
+  card.offsetHeight;
+  card.style.animation = 'fadeUp 0.35s ease';
+}
+
+function selectOption(i) {
+  answers[currentQ] = i;
+  document.querySelectorAll('.option-btn').forEach((b, idx) => {
+    b.className = 'option-btn' + (idx === i ? ' selected' : '');
+  });
+  document.getElementById('next-btn').disabled = false;
+}
+
+function nextQuestion() {
+  if (answers[currentQ] === undefined) return;
+  if (currentQ < questions.length - 1) {
+    currentQ++;
+    renderQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function prevQuestion() {
+  if (currentQ > 0) { currentQ--; renderQuestion(); }
+}
+
+function showResult() {
+  document.getElementById('quiz-screen').style.display = 'none';
+  const rs = document.getElementById('result-screen');
+  rs.style.display = 'block';
+
+  // Calculate scores per dimension
+  const dimScores = { initiative: 0, security: 0, expression: 0, closeness: 0, passion: 0 };
+  const dimCount = { initiative: 0, security: 0, expression: 0, closeness: 0, passion: 0 };
+
+  questions.forEach((q, qi) => {
+    if (answers[qi] !== undefined) {
+      const val = q.options[answers[qi]].val;
+      dimScores[q.dim] += val;
+      dimCount[q.dim]++;
+    }
+  });
+
+  // Normalize to 0-100
+  const dimNorm = {};
+  Object.keys(dimScores).forEach(d => {
+    dimNorm[d] = dimCount[d] ? Math.round(((dimScores[d] / dimCount[d]) - 1) / 3 * 100) : 50;
+  });
+
+  // Determine type by weighted score
+  const typeScores = results.map(r => {
+    let score = 0;
+    Object.keys(dimNorm).forEach(d => {
+      if (r.dims[d] !== undefined) {
+        score += Math.abs(dimNorm[d] - r.dims[d]);
+      }
+    });
+    return score;
+  });
+  const bestIdx = typeScores.indexOf(Math.min(...typeScores));
+  const res = results[bestIdx];
+
+  document.getElementById('result-type').textContent = res.emoji + ' ' + res.type;
+  document.getElementById('result-subtitle').textContent = res.subtitle;
+  document.getElementById('result-quote').textContent = res.quote;
+  document.getElementById('result-desc').textContent = res.desc;
+  document.getElementById('result-deep').textContent = res.deep;
+  document.getElementById('result-advice').textContent = res.advice;
+  document.getElementById('result-comm').textContent = res.comm;
+  document.getElementById('result-letter').textContent = res.letter;
+
+  const traitsEl = document.getElementById('result-traits');
+  traitsEl.innerHTML = res.traits.map(t => `<span class="trait">${t}</span>`).join('');
+
+  // Scenes
+  const scenesEl = document.getElementById('result-scenes');
+  scenesEl.innerHTML = res.scenes.map(s => `
+    <div class="scene-item">
+      <span class="scene-icon">${s.icon}</span>
+      <span>${s.text}</span>
+    </div>
+  `).join('');
+
+  // Pros
+  const prosEl = document.getElementById('result-pros');
+  prosEl.innerHTML = res.pros.map(p => `<div class="pro-item">${p}</div>`).join('');
+
+  // Cons
+  const consEl = document.getElementById('result-cons');
+  consEl.innerHTML = res.cons.map(c => `<div class="pro-item">${c}</div>`).join('');
+
+  // Dimension bars
+  const dimLabels = { initiative: ['被动', '主动'], security: ['焦虑型', '安全型'], expression: ['内敛', '外向'], closeness: ['独立', '亲密'], passion: ['平静', '热烈'] };
+  const dimBarsEl = document.getElementById('dim-bars');
+  dimBarsEl.innerHTML = Object.keys(dimNorm).map(d => `
+    <div class="dim-row">
+      <span class="dim-label">${dimLabels[d][0]}</span>
+      <div class="dim-track"><div class="dim-fill" id="df-${d}" style="width:0%"></div></div>
+      <span class="dim-label-r">${dimLabels[d][1]}</span>
+    </div>
+  `).join('');
+
+  setTimeout(() => {
+    Object.keys(dimNorm).forEach(d => {
+      const el = document.getElementById('df-' + d);
+      if (el) el.style.width = dimNorm[d] + '%';
+    });
+  }, 300);
+
+  // Matches (detailed)
+  const matchEl = document.getElementById('match-chips');
+  matchEl.innerHTML = res.matches.map(m => `
+    <div class="match-row ${m.type}">
+      <strong>${m.name}</strong>
+      ${m.desc}
+    </div>
+  `).join('');
+}
+
+function restartQuiz() {
+  answers = {};
+  currentQ = 0;
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('start-screen').style.display = 'block';
+  document.getElementById('start-screen').style.animation = 'fadeUp 0.5s ease';
+}
+</script>
+</body>
+</html>
